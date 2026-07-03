@@ -9,8 +9,8 @@ projects:
     project_path: notebooks/churn_scoring
     main_file: driver.ipynb
     deploy:
-      database: NOTEBOOK_DB
-      schema: NOTEBOOK_SCHEMA
+      database: SANDBOX
+      schema: PUBLIC
       stage: NOTEBOOK_STAGE
       notebook_project: CHURN_SCORING_NPO
     execute:

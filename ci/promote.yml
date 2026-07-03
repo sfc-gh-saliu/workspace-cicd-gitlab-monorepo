@@ -7,7 +7,7 @@ promote_to_main:
   before_script: []
   script:
     - |
-      echo "All stages passed. Promoting ${DEV_BRANCH} to ${MAIN_BRANCH}..."
+      echo "All stages passed. Promoting ${GITLAB_DEV_BRANCH} to ${GITLAB_MAIN_BRANCH}..."
 
       git config user.email "$CI_BOT_EMAIL"
       git config user.name "$CI_BOT_NAME"
@@ -16,6 +16,6 @@ promote_to_main:
       git remote set-url origin "$REMOTE_URL"
 
       git fetch origin "$DEV_BRANCH" "$MAIN_BRANCH"
-      git push origin "${DEV_BRANCH}:${MAIN_BRANCH}"
+      git push origin "${GITLAB_DEV_BRANCH}:${GITLAB_MAIN_BRANCH}"
 
-      echo "${MAIN_BRANCH} has been fast-forwarded to ${DEV_BRANCH} (${CI_COMMIT_SHA})."
+      echo "${GITLAB_MAIN_BRANCH} has been fast-forwarded to ${GITLAB_DEV_BRANCH} (${CI_COMMIT_SHA})."
