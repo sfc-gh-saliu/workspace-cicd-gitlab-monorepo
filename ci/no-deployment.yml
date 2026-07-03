@@ -1,7 +1,0 @@
-stages:
-  - promote
-  - rollback
-
-include:
-  - local: 'ci/promote.yml'
-  - local: 'ci/rollback.yml'

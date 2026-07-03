@@ -7,27 +7,48 @@ workflow:
     - if: $CI_COMMIT_BRANCH == $GITLAB_DEV_BRANCH
     - when: never
 
+stages:
+  - triage
+  - promote
+  - rollback
+
 include:
   - local: 'ci/variables.yml'
+  - local: 'ci/promote.yml'
+  - local: 'ci/rollback.yml'
 
-  - local: 'ci/nb/workflow.yml'
-    rules:
-      - changes:
-          - notebooks/**/*
+triage_notebook:
+  stage: triage
+  trigger:
+    include: ci/nb/workflow.yml
+    strategy: depend
+  rules:
+    - changes:
+        - notebooks/**/*
 
-  - local: 'ci/dbt/workflow.yml'
-    rules:
-      - changes:
-          - dbt-projects/**/*
+triage_dbt:
+  stage: triage
+  trigger:
+    include: ci/dbt/workflow.yml
+    strategy: depend
+  rules:
+    - changes:
+        - dbt-projects/**/*
 
-  - local: 'ci/dcm/workflow.yml'
-    rules:
-      - changes:
-          - dcm-projects/**/*
+triage_dcm:
+  stage: triage
+  trigger:
+    include: ci/dcm/workflow.yml
+    strategy: depend
+  rules:
+    - changes:
+        - dcm-projects/**/*
 
-  - local: 'ci/custom/workflow.yml'
-    rules:
-      - changes:
-          - custom-projects/**/*
-
-  - local: 'ci/no-deployment.yml'
+triage_custom:
+  stage: triage
+  trigger:
+    include: ci/custom/workflow.yml
+    strategy: depend
+  rules:
+    - changes:
+        - custom-projects/**/*
