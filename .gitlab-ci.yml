@@ -1,3 +1,6 @@
+variables:
+  DEV_BRANCH: "dev"
+
 workflow:
   rules:
     - if: $CI_COMMIT_BRANCH == $DEV_BRANCH
