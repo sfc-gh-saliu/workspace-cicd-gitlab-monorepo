@@ -7,7 +7,7 @@ projects:
   # Explicitly defines deploy and execute settings per project
   - project_name: churn_scoring
     project_path: notebooks/churn_scoring
-    main_file: driver.py
+    main_file: driver.ipynb
     deploy:
       database: NOTEBOOK_DB
       schema: NOTEBOOK_SCHEMA
