@@ -37,13 +37,18 @@ for p in projects:
             execute.get("runtime", os.environ.get("DEFAULT_SNOWFLAKE_NOTEBOOK_RUNTIME", "V2.5-CPU-PY3.12"))),
     ]
 
+    args = execute.get("arguments", "")
+    if args:
+        parts.append("  ARGUMENTS = '{}'".format(args))
+
     req = execute.get("requirements_file", os.environ.get("DEFAULT_SNOWFLAKE_NOTEBOOK_REQUIREMENTS_FILE", ""))
     if req:
         parts.append("  REQUIREMENTS_FILE = '{}'".format(req))
 
-    args = execute.get("arguments", "")
-    if args:
-        parts.append("  ARGUMENTS = '{}'".format(args))
+    artifact_repos = execute.get("artifact_repositories", [])
+    if artifact_repos:
+        repos_str = ", ".join(artifact_repos) if isinstance(artifact_repos, list) else artifact_repos
+        parts.append("  ARTIFACT_REPOSITORIES = ({})".format(repos_str))
 
     eai = execute.get("external_access_integrations", [])
     if eai:
