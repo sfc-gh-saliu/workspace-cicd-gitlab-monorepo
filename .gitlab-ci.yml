@@ -1,3 +1,7 @@
+variables:
+  GITLAB_DEV_BRANCH: "cicd-demo-dev"
+  GITLAB_MAIN_BRANCH: "cicd-demo-main"
+
 workflow:
   rules:
     - if: $CI_COMMIT_BRANCH == $GITLAB_DEV_BRANCH

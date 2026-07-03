@@ -178,6 +178,8 @@ The branch names are configured as GitLab CI/CD variables (Settings > CI/CD > Va
 * `GITLAB_DEV_BRANCH` — CI trigger branch name (e.g. `dev`)
 * `GITLAB_MAIN_BRANCH` — protected branch name (e.g. `main`)
 
+> These two variables must **not** be marked as Protected. The `workflow:rules` in `.gitlab-ci.yml` evaluates `$GITLAB_DEV_BRANCH` on every push to decide whether to create a pipeline. Protected variables are only injected on protected branches, so on a feature branch the variable would be undefined and the pipeline would run unexpectedly.
+
 #### `ci/no-deployment.yml`
 Always included as the last entry in the root `.gitlab-ci.yml`. Defines the `promote` and `rollback` stages and includes `ci/promote.yml` and `ci/rollback.yml`. Ensures promote/rollback stages are always last in the merged stage order.
 
