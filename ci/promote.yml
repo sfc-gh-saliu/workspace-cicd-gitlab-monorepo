@@ -12,10 +12,10 @@ promote_to_main:
       git config user.email "$CI_BOT_EMAIL"
       git config user.name "$CI_BOT_NAME"
 
-      REMOTE_URL="https://${GITLAB_CI_BOT_USER}:${GITLAB_CI_BOT_TOKEN}@${CI_SERVER_HOST}/${CI_PROJECT_PATH}.git"
+      REMOTE_URL="https://${CI_SERVER_HOST}/${CI_PROJECT_PATH}.git"
       git remote set-url origin "$REMOTE_URL"
 
-      git fetch origin "$DEV_BRANCH" "$MAIN_BRANCH"
-      git push origin "${GITLAB_DEV_BRANCH}:${GITLAB_MAIN_BRANCH}"
+      git -c http.extraheader="PRIVATE-TOKEN: ${GITLAB_CI_BOT_TOKEN}" fetch origin "$GITLAB_DEV_BRANCH" "$GITLAB_MAIN_BRANCH"
+      git -c http.extraheader="PRIVATE-TOKEN: ${GITLAB_CI_BOT_TOKEN}" push origin "${GITLAB_DEV_BRANCH}:${GITLAB_MAIN_BRANCH}"
 
       echo "${GITLAB_MAIN_BRANCH} has been fast-forwarded to ${GITLAB_DEV_BRANCH} (${CI_COMMIT_SHA})."
