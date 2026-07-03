@@ -1,5 +1,6 @@
-from helpers import load_features, score_customers
+from helpers import generate_customer_data, score_customers
 
-features = load_features()
-results = score_customers(features)
+df = generate_customer_data()
+results = score_customers(df)
 print(f"Scored {len(results)} customers")
+print(results)
