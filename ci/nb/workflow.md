@@ -12,13 +12,41 @@ The notebook workflow is the most mature workflow.
 * Per-project overrides can be defined in the manifest under `deploy` and `execute` blocks when a project needs different settings from the defaults
 
 ## Workflow Stages
-1. **detect** — diffs the commit, filters to `notebooks/`, maps changed paths to manifest projects, fails if any changed path is unregistered
+1. **detect** — diffs the commit, filters to `notebooks/`, maps changed paths to manifest projects using the changeset strategy below
 2. **validate** — verifies main_file exists, validates `.ipynb` as JSON, compiles `.py` files
 3. **deploy_dev** — uploads project files to the DEV Snowflake stage, creates/refreshes the DEV Notebook Project
 4. **execute_dev** — executes the notebook in DEV as a smoke test gate
 5. **deploy_prod** — uploads project files to the PROD Snowflake stage, creates/refreshes the PROD Notebook Project (no execution)
 6. **promote** — fast-forwards `GITLAB_MAIN_BRANCH` to `GITLAB_DEV_BRANCH`
 7. **rollback** — resets `GITLAB_DEV_BRANCH` to `GITLAB_MAIN_BRANCH` on failure
+
+## Changeset Strategy
+
+The detect stage splits the git diff into two categories using `--diff-filter`:
+
+* **Non-deleted files** (added, modified, renamed) — matched strictly against the manifest. Every file must belong to a registered project folder, or the pipeline fails.
+* **Deleted files** — matched leniently. If a deleted file belongs to a project, that project is redeployed without the file. If a deleted file is outside any project folder, it is silently ignored.
+
+This allows users to clean up orphan/legacy files without blocking the pipeline, while still enforcing that all new or modified files are properly registered.
+
+### Changeset rules
+
+| Change type | Inside a project folder | Outside any project folder |
+|---|---|---|
+| Added/Modified | Deploy that project | **Reject** — must be in a registered project |
+| Deleted | Deploy that project (without the deleted file) | **Ignore** — cleanup is allowed |
+
+### Edge cases
+
+| Scenario | Behavior |
+|---|---|
+| Delete an orphan file (e.g. `notebooks/test.py`) | Ignored — not in any project, no error |
+| Delete a file inside a project (e.g. `notebooks/sales_forecast/old.py`) | `sales_forecast` is redeployed without the deleted file |
+| Delete an entire project folder | All files match the project → project flagged for deployment → deploy fails because folder is gone. User must also remove the project from the manifest. |
+| Delete project folder AND remove manifest entry in same commit | Deleted files no longer match any project → silently ignored. Clean removal. |
+| Add a file outside any project (e.g. `notebooks/scratch.py`) | **Rejected** — must be inside a registered project folder |
+| Only orphan deletions, no other changes | No projects affected → empty `affected_projects.json` → child pipeline succeeds → parent promotes |
+| Modify `notebook_manifest.yml` | Flagged as manifest change, skipped from project matching |
 
 ## Notebook Manifest
 `notebooks/notebook_manifest.yml` maps each notebook project to its deployment targets:

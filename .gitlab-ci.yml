@@ -17,7 +17,7 @@ include:
   - local: 'ci/promote.yml'
   - local: 'ci/rollback.yml'
 
-triage_notebook:
+trigger_notebook_workflow:
   stage: triage
   trigger:
     include: ci/nb/workflow.yml
@@ -26,7 +26,7 @@ triage_notebook:
     - changes:
         - notebooks/**/*
 
-triage_dbt:
+trigger_dbt_workflow:
   stage: triage
   trigger:
     include: ci/dbt/workflow.yml
@@ -35,7 +35,7 @@ triage_dbt:
     - changes:
         - dbt-projects/**/*
 
-triage_dcm:
+trigger_dcm_workflow:
   stage: triage
   trigger:
     include: ci/dcm/workflow.yml
@@ -44,7 +44,7 @@ triage_dcm:
     - changes:
         - dcm-projects/**/*
 
-triage_custom:
+trigger_custom_workflow:
   stage: triage
   trigger:
     include: ci/custom/workflow.yml

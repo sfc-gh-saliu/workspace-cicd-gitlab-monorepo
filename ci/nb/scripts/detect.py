@@ -2,7 +2,11 @@
 
 Diffs the commit, filters to notebooks/, cross-references against the
 manifest, and writes affected_projects.json for downstream stages.
-Fails if any changed notebook path is not registered in the manifest.
+
+Changeset strategy:
+- Added/modified files must belong to a registered project (strict)
+- Deleted files inside a project trigger redeployment (strict)
+- Deleted files outside any project are silently ignored (lenient)
 """
 
 import json
@@ -18,31 +22,52 @@ manifest_file = os.environ["NOTEBOOK_MANIFEST_FILE"]
 with open(manifest_file) as f:
     manifest = yaml.safe_load(f)
 
-changed = subprocess.check_output(
-    ["git", "diff", "--name-only", before, after],
+non_deleted = subprocess.check_output(
+    ["git", "diff", "--name-only", "--diff-filter=d", before, after],
     text=True
 ).splitlines()
 
-notebook_changes = [p for p in changed if p.startswith("notebooks/")]
+deleted = subprocess.check_output(
+    ["git", "diff", "--name-only", "--diff-filter=D", before, after],
+    text=True
+).splitlines()
+
+non_deleted_notebooks = [p for p in non_deleted if p.startswith("notebooks/")]
+deleted_notebooks = [p for p in deleted if p.startswith("notebooks/")]
 
 matched = []
 unmatched = []
-
+ignored_deletions = []
 manifest_changed = False
 
-for path in notebook_changes:
-    if path == manifest_file:
-        manifest_changed = True
-        continue
-    found = False
+
+def match_project(path):
     for project in manifest["projects"]:
         root = project["project_path"].rstrip("/") + "/"
         if path.startswith(root) or path == project["project_path"]:
-            matched.append(project)
-            found = True
-            break
-    if not found:
+            return project
+    return None
+
+
+for path in non_deleted_notebooks:
+    if path == manifest_file:
+        manifest_changed = True
+        continue
+    project = match_project(path)
+    if project:
+        matched.append(project)
+    else:
         unmatched.append(path)
+
+for path in deleted_notebooks:
+    if path == manifest_file:
+        manifest_changed = True
+        continue
+    project = match_project(path)
+    if project:
+        matched.append(project)
+    else:
+        ignored_deletions.append(path)
 
 dedup = []
 seen = set()
@@ -60,9 +85,20 @@ if unmatched:
 with open("affected_projects.json", "w") as f:
     json.dump(dedup, f, indent=2)
 
-print("Changed files:")
-for p in changed:
-    print("  -", p)
+if non_deleted_notebooks:
+    print("Added/modified files:")
+    for p in non_deleted_notebooks:
+        print("  -", p)
+
+if deleted_notebooks:
+    print("Deleted files:")
+    for p in deleted_notebooks:
+        print("  -", p)
+
+if ignored_deletions:
+    print("Ignored deletions (not in any project):")
+    for p in ignored_deletions:
+        print("  -", p)
 
 if manifest_changed:
     print(f"Manifest changed: {manifest_file}")
