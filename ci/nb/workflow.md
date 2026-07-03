@@ -17,8 +17,8 @@ The notebook workflow is the most mature workflow.
 3. **deploy_dev** — uploads project files to the DEV Snowflake stage, creates/refreshes the DEV Notebook Project
 4. **execute_dev** — executes the notebook in DEV as a smoke test gate
 5. **deploy_prod** — uploads project files to the PROD Snowflake stage, creates/refreshes the PROD Notebook Project (no execution)
-6. **promote** — fast-forwards `main` to `dev`
-7. **rollback** — resets `dev` to `main` on failure
+6. **promote** — fast-forwards `GITLAB_MAIN_BRANCH` to `GITLAB_DEV_BRANCH`
+7. **rollback** — resets `GITLAB_DEV_BRANCH` to `GITLAB_MAIN_BRANCH` on failure
 
 ## Notebook Manifest
 `notebooks/notebook_manifest.yml` maps each notebook project to its deployment targets:
@@ -82,6 +82,8 @@ The `SNOWFLAKE_CONNECTIONS_<NAME>_*` variables are read directly by the Snowflak
 ### Shared variables
 | Usage | Variable |
 |---|---|
+| Dev branch name | `GITLAB_DEV_BRANCH` |
+| Main branch name | `GITLAB_MAIN_BRANCH` |
 | Manifest file path | `NOTEBOOK_MANIFEST_FILE` |
 | GitLab bot user for promote/rollback | `GITLAB_CI_BOT_USER` |
 | GitLab bot token for promote/rollback | `GITLAB_CI_BOT_TOKEN` |

@@ -172,18 +172,20 @@ Rollback is included as a safety net in case the promote step itself fails (e.g.
 
 #### `ci/variables.yml`
 Shared variables used by promote and rollback jobs:
-* `MAIN_BRANCH` — protected branch name (default: `main`)
-* `DEV_BRANCH` — CI trigger branch name (default: `dev`)
 * `CI_BOT_EMAIL` / `CI_BOT_NAME` — git identity for CI bot commits
+
+The branch names are configured as GitLab CI/CD variables (Settings > CI/CD > Variables):
+* `GITLAB_DEV_BRANCH` — CI trigger branch name (e.g. `dev`)
+* `GITLAB_MAIN_BRANCH` — protected branch name (e.g. `main`)
 
 #### `ci/no-deployment.yml`
 Always included as the last entry in the root `.gitlab-ci.yml`. Defines the `promote` and `rollback` stages and includes `ci/promote.yml` and `ci/rollback.yml`. Ensures promote/rollback stages are always last in the merged stage order.
 
 #### `ci/promote.yml`
-Runs after all workflow stages pass (or immediately if no workflows trigger). Fast-forwards `main` to `dev` via `git push origin dev:main`. Retries up to 2 times on failure before rollback kicks in.
+Runs after all workflow stages pass (or immediately if no workflows trigger). Fast-forwards `GITLAB_MAIN_BRANCH` to `GITLAB_DEV_BRANCH` via `git push`. Retries up to 2 times on failure before rollback kicks in.
 
 #### `ci/rollback.yml`
-Runs on any pipeline failure. Hard-resets `dev` back to `main` via `git push --force origin main:dev`.
+Runs on any pipeline failure. Hard-resets `GITLAB_DEV_BRANCH` back to `GITLAB_MAIN_BRANCH` via `git push --force`.
 
 For workflow-specific documentation, see each workflow's `workflow.md`:
 * [Notebook Workflow](ci/nb/workflow.md)
