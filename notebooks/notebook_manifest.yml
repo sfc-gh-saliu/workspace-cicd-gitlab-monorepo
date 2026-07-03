@@ -1,0 +1,25 @@
+projects:
+  # Uses DEFAULT_SNOWFLAKE_NOTEBOOK_* CI/CD variables for all deploy and execute settings
+  - project_name: sales_forecast
+    project_path: notebooks/sales_forecast
+    main_file: main.ipynb
+
+  # Explicitly defines deploy and execute settings per project
+  - project_name: churn_scoring
+    project_path: notebooks/churn_scoring
+    main_file: driver.py
+    deploy:
+      database: NOTEBOOK_DB
+      schema: NOTEBOOK_SCHEMA
+      stage: NOTEBOOK_STAGE
+      notebook_project: CHURN_SCORING_NPO
+    execute:
+      compute_pool: CHURN_SCORING_POOL
+      query_warehouse: CHURN_SCORING_WH
+      runtime: V2.5-GPU-PY3.12
+      requirements_file: requirements.txt
+      arguments: '{"batch_size": 100}'
+      external_access_integrations:
+        - PYPI_ACCESS_INTEGRATION
+      secrets:
+        - cred = CHURN_SCORING_SECRET

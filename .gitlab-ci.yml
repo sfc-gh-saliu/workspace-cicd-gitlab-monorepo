@@ -1,0 +1,29 @@
+workflow:
+  rules:
+    - if: $CI_COMMIT_BRANCH == $DEV_BRANCH
+    - when: never
+
+include:
+  - local: 'ci/variables.yml'
+
+  - local: 'ci/nb/workflow.yml'
+    rules:
+      - changes:
+          - notebooks/**/*
+
+  - local: 'ci/dbt/workflow.yml'
+    rules:
+      - changes:
+          - dbt-projects/**/*
+
+  - local: 'ci/dcm/workflow.yml'
+    rules:
+      - changes:
+          - dcm-projects/**/*
+
+  - local: 'ci/custom/workflow.yml'
+    rules:
+      - changes:
+          - custom-projects/**/*
+
+  - local: 'ci/no-deployment.yml'

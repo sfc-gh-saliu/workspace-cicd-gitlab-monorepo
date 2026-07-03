@@ -1,0 +1,21 @@
+promote_to_main:
+  stage: promote
+  resource_group: deploy_pipeline
+  retry:
+    max: 2
+    when: script_failure
+  before_script: []
+  script:
+    - |
+      echo "All stages passed. Promoting ${DEV_BRANCH} to ${MAIN_BRANCH}..."
+
+      git config user.email "$CI_BOT_EMAIL"
+      git config user.name "$CI_BOT_NAME"
+
+      REMOTE_URL="https://${GITLAB_CI_BOT_USER}:${GITLAB_CI_BOT_TOKEN}@${CI_SERVER_HOST}/${CI_PROJECT_PATH}.git"
+      git remote set-url origin "$REMOTE_URL"
+
+      git fetch origin "$DEV_BRANCH" "$MAIN_BRANCH"
+      git push origin "${DEV_BRANCH}:${MAIN_BRANCH}"
+
+      echo "${MAIN_BRANCH} has been fast-forwarded to ${DEV_BRANCH} (${CI_COMMIT_SHA})."

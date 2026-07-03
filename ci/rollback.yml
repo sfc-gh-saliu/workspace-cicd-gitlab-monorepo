@@ -1,0 +1,19 @@
+rollback_dev:
+  stage: rollback
+  resource_group: deploy_pipeline
+  when: on_failure
+  before_script: []
+  script:
+    - |
+      echo "Pipeline failed. Resetting ${DEV_BRANCH} back to ${MAIN_BRANCH}..."
+
+      git config user.email "$CI_BOT_EMAIL"
+      git config user.name "$CI_BOT_NAME"
+
+      REMOTE_URL="https://${GITLAB_CI_BOT_USER}:${GITLAB_CI_BOT_TOKEN}@${CI_SERVER_HOST}/${CI_PROJECT_PATH}.git"
+      git remote set-url origin "$REMOTE_URL"
+
+      git fetch origin "$MAIN_BRANCH"
+      git push --force origin "${MAIN_BRANCH}:${DEV_BRANCH}"
+
+      echo "${DEV_BRANCH} has been reset to ${MAIN_BRANCH}."

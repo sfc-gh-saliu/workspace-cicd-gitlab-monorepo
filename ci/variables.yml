@@ -1,0 +1,5 @@
+variables:
+  MAIN_BRANCH: "main"
+  DEV_BRANCH: "dev"
+  CI_BOT_EMAIL: "gitlab-ci-bot@example.com"
+  CI_BOT_NAME: "gitlab-ci-bot"
